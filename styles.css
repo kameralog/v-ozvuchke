@@ -174,7 +174,7 @@ blockquote{margin:0 0 18px;padding:2px 0 2px 20px;border-left:2px solid var(--ac
   .essay,.teaser{grid-template-columns:1fr}
 }
 @media (max-width:640px){
-  .header-row{height:auto;flex-direction:column;align-items:stretch;gap:0;padding:10px 0 0}
+  .header-row{height:auto;flex-direction:column;align-items:stretch;gap:0;padding-top:10px;padding-bottom:0}
   .wordmark{padding-bottom:8px;gap:8px}
   .wordmark svg{width:28px;height:17px}
   .wordmark span{font-size:1.05rem}
