@@ -164,6 +164,19 @@ blockquote{margin:0 0 18px;padding:2px 0 2px 20px;border-left:2px solid var(--ac
 .essay-fig figcaption{font-size:var(--fs-xs);color:var(--muted);margin-top:8px;line-height:1.45}
 .essay-fig figcaption a{text-underline-offset:2px}
 .essay aside .facts{grid-template-columns:1fr;border-top:1px solid var(--ink);padding-top:16px}
+
+/* cost card */
+.cost{margin-top:32px;padding-top:16px;border-top:1px solid var(--ink)}
+.cost h3{font:500 1.15rem/1.3 var(--serif);margin-bottom:14px}
+.cost-rows{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.cost-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--fs-sm)}
+.cost-head b{font:500 1.05rem/1.2 var(--serif);white-space:nowrap}
+.cost-bar{position:relative;height:8px;background:var(--paper-2);border-radius:4px;margin:6px 0 4px;overflow:hidden}
+.cost-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.cost-bar .hi{width:var(--w);background:#d9a79f}
+.cost-bar .lo{width:var(--w);background:var(--accent);z-index:1}
+.cost small{display:block;font-size:var(--fs-xs);color:var(--muted);line-height:1.45}
+.cost .cost-note{margin-top:14px}
 .res-group{margin-bottom:40px}
 .res-group h2{font-size:1.45rem;margin-bottom:10px}
 
