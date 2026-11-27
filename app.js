@@ -1,5 +1,6 @@
 (() => {
   const $main = document.getElementById("main");
+  if (typeof EXTENDED !== "undefined") SPEAKERS.forEach((s) => Object.assign(s, EXTENDED[s.id] || {}));
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const byAlpha = [...SPEAKERS].sort((a, b) => a.surname.localeCompare(b.surname, "ru"));
   const featured = byAlpha.filter((s) => s.featured);
@@ -127,14 +128,17 @@
     const credit = s.photo ? `<p class="credit">${s.photo.status === "unverified" ? "Подлинность и автор снимка не установлены. " : "Фото: "}<a href="${esc(s.photo.u)}" target="_blank" rel="noopener">${esc(s.photo.credit)}</a></p>` : `<p class="credit">Условный портрет: фотографии диктора пока не найдены.</p>`;
     const sec = [];
     const add = (key, title, html) => html && sec.push({ key, title, html });
-    const P = (t) => (t ? `<p>${esc(t)}</p>` : "");
+    const P = (t) => (Array.isArray(t) ? t.map((x) => `<p>${esc(x)}</p>`).join("") : t ? `<p>${esc(t)}</p>` : "");
     add("bio", "Мини-био", P(s.bio));
+    add("timeline", "Хронология", s.timeline && s.timeline.length ? `<ol class="timeline">${s.timeline.map(([y, t]) => `<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join("")}</ol>` : "");
     const how = [["Как попал в профессию", s.entry], ["Как работал: ритм и условия", s.work], ["Манера и голос", s.manner], ["Легенды и мифы", s.legends]].filter((x) => x[1]);
     add("how", "Профессия", how.length ? `<div class="prose-grid">${how.map(([h, t]) => `<div><h3>${h}</h3>${P(t)}</div>`).join("")}</div>` : "");
+    add("voices", "Что о нём говорили", s.voices && s.voices.length ? `<ul class="voices">${s.voices.map((v) => `<li><b>${esc(v.by)}</b>${esc(v.t)}</li>`).join("")}</ul>` : "");
     add("quotes", "Цитаты", s.quotes.map((q) => `<blockquote>${esc(q)}</blockquote>`).join(""));
     add("after", "После эпохи", P(s.after));
     add("films", "Фильмография", (s.films.length ? `<ol class="films">${s.films.map((f) => `<li>${esc(f)}</li>`).join("")}</ol>` : "") + (s.filmsNote || !s.films.length ? `<p class="note">${esc(s.filmsNote || "Названия фильмов не установлены.")}</p>` : ""));
     add("samples", "Сэмплы", `<div class="samples">${s.samples.map(player).join("")}</div><p class="note">Три фрагмента из разных фильмов. Названия условные.</p>`);
+    add("notes", "Расхождения в источниках", s.notes && s.notes.length ? `<ul class="notes-list">${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
     add("links", "Ссылки и источники", `<ul class="links">${s.links.map((l) => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></li>`).join("")}</ul>`);
     const prev = byAlpha[(i - 1 + byAlpha.length) % byAlpha.length], next = byAlpha[(i + 1) % byAlpha.length];
     $main.innerHTML = `
@@ -154,6 +158,7 @@
           <div>
             ${s.featured ? '<p class="eyebrow" style="color:var(--accent-ink)">С полки избранного</p>' : '<p class="eyebrow">Диктор</p>'}
             <h1>${esc(s.nick ? `${s.name} ${s.surname}` : s.surname)}<span class="first">${esc(s.nick ? "Настоящее имя неизвестно" : s.name)}</span></h1>
+            ${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}
             <nav class="toc" aria-label="Разделы страницы">${sec.map((x) => `<a href="#/d/${s.id}/${x.key}">${x.title}</a>`).join("")}</nav>
             ${sec.map((x, n) => `<section class="block" id="s-${x.key}"><h2><span class="n">${String(n + 1).padStart(2, "0")}</span>${x.title}</h2>${x.html}</section>`).join("")}
             <nav class="pager" aria-label="Соседние дикторы">

@@ -1,0 +1,13 @@
+/* speaker page: timeline, voices, source notes */
+.timeline{list-style:none;margin:0;padding:0 0 0 6px;border-left:2px solid var(--line)}
+.timeline li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 18px;padding:9px 0 9px 18px;position:relative;font-size:var(--fs-sm)}
+.timeline li::before{content:"";position:absolute;left:-10px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.timeline b{font-weight:500;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.voices{list-style:none;margin:0;padding:0}
+.voices li{padding:14px 0;border-bottom:1px solid var(--line);max-width:44rem}
+.voices b{display:block;font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.notes-list{margin:0;padding-left:1.1em;max-width:44rem;font-size:var(--fs-sm);color:var(--ink-2)}
+.notes-list li{margin:0 0 .6rem}
+@media (max-width:640px){
+  .timeline li{grid-template-columns:1fr;gap:2px}
+}
