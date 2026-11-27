@@ -156,9 +156,13 @@ blockquote{margin:0 0 18px;padding:2px 0 2px 20px;border-left:2px solid var(--ac
 .page-head h1{font-size:clamp(2.2rem,1.4rem + 3vw,3.6rem)}
 .page-head p{max-width:42rem;font-size:var(--fs-lg);color:var(--ink-2);margin:1rem 0 0}
 .essay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(28px,5vw,64px);padding-block:30px 72px}
-.essay h2{font-size:1.45rem;margin:30px 0 .7rem}
+.essay h2{font-size:1.45rem;margin:34px 0 .7rem}
 .essay h2:first-child{margin-top:0}
 .essay p{margin:0 0 .9rem;max-width:44rem}
+.essay-fig{margin:20px 0 26px;max-width:44rem}
+.essay-fig img{width:100%;max-height:420px;object-fit:cover;border-radius:var(--r);border:1px solid var(--line);background:var(--paper-2)}
+.essay-fig figcaption{font-size:var(--fs-xs);color:var(--muted);margin-top:8px;line-height:1.45}
+.essay-fig figcaption a{text-underline-offset:2px}
 .essay aside .facts{grid-template-columns:1fr;border-top:1px solid var(--ink);padding-top:16px}
 .res-group{margin-bottom:40px}
 .res-group h2{font-size:1.45rem;margin-bottom:10px}
