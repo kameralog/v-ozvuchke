@@ -1,0 +1,2 @@
+/* Подпись об источнике фото остаётся видимой. */
+.person:has(img[src="img/mikhalev.jpg"]) .portrait .badge.warn{display:none}
