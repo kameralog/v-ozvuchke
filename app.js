@@ -9,6 +9,8 @@
   const silhouette = `<svg viewBox="0 0 200 220" aria-hidden="true"><path fill="currentColor" d="M100 28c-25 0-42 19-42 45 0 18 8 34 19 43v10c-30 8-55 26-63 58-2 8-3 17-3 36h178c0-19-1-28-3-36-8-32-33-50-63-58v-10c11-9 19-25 19-43 0-26-17-45-42-45z" opacity=".55"/></svg>`;
   const iconSearch = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
   const iconPlay = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+  const iconPrev = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
+  const iconNext = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`;
 
   const setNav = (key) => document.querySelectorAll("[data-nav]").forEach((a) => (a.dataset.nav === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 
@@ -47,8 +49,14 @@
       </section>
       <section class="shelf-band" aria-labelledby="shelf-h">
         <div class="wrap">
-          <div class="shelf-head"><div><p class="eyebrow">Полка</p><h2 id="shelf-h">Избранные голоса</h2></div><p>Корешки кассет — по алфавиту. Нажмите, чтобы открыть страницу диктора.</p></div>
-          <div class="shelf" role="list">${featured.map((s, i) => `<div role="listitem">${spine(s, i)}</div>`).join("")}</div>
+          <div class="shelf-head">
+            <div><p class="eyebrow">Полка</p><h2 id="shelf-h">Избранные голоса</h2><p>Корешки кассет — по алфавиту. Нажмите, чтобы открыть страницу диктора.</p></div>
+            <div class="shelf-controls" id="shelf-controls" hidden>
+              <button type="button" class="shelf-btn" data-dir="-1" aria-label="Листать кассеты влево">${iconPrev}</button>
+              <button type="button" class="shelf-btn" data-dir="1" aria-label="Листать кассеты вправо">${iconNext}</button>
+            </div>
+          </div>
+          <div class="shelf" id="shelf" role="list">${featured.map((s, i) => `<div role="listitem">${spine(s, i)}</div>`).join("")}</div>
           <div class="shelf-floor"></div>
         </div>
       </section>
@@ -70,6 +78,26 @@
           </ul>
         </div>
       </section>`;
+    const shelf = document.getElementById("shelf");
+    const controls = document.getElementById("shelf-controls");
+    const [btnPrev, btnNext] = controls.querySelectorAll("button");
+    const syncShelf = () => {
+      if (!shelf.isConnected) { window.removeEventListener("resize", syncShelf); return; }
+      const max = shelf.scrollWidth - shelf.clientWidth;
+      controls.hidden = max <= 2;
+      btnPrev.disabled = shelf.scrollLeft <= 2;
+      btnNext.disabled = shelf.scrollLeft >= max - 2;
+    };
+    controls.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+      const step = Math.max(220, Math.round(shelf.clientWidth * 0.7));
+      shelf.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: "smooth" });
+    });
+    shelf.addEventListener("scroll", syncShelf, { passive: true });
+    window.addEventListener("resize", syncShelf);
+    requestAnimationFrame(syncShelf);
+
     const q = document.getElementById("q");
     q.addEventListener("input", () => {
       const v = q.value.trim().toLowerCase();
