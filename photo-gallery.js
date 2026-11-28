@@ -1,7 +1,7 @@
 (() => {
   // Если у какого-то диктора первым загрузилось парное фото, укажи здесь одиночное:
   // например: volodarsky: "img/volodarsky-2.jpg"
-  const MAIN_PHOTO = {};
+  const MAIN_PHOTO = { kashkin: "img/kashkin-2.jpg" };
 
   const probe = (src) =>
     new Promise((resolve) => {
