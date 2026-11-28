@@ -24,7 +24,7 @@
       if (!candidates.includes(u)) candidates.push(u);
     });
 
-    const loaded = (await Promise.all(candidates.map(probe))).filter(Boolean).slice(0, 3);
+    const loaded = (await Promise.all(candidates.map(probe))).filter(Boolean).slice(0, 4);
     if (portrait.dataset.galleryId !== id || !portrait.isConnected) return;
 
     if (!loaded.length) {
