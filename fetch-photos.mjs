@@ -1,70 +1,29 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const SOURCES = {
-  volodarsky: [
-    { type: "direct", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Leonid_Volodarskiy,_October_2018-2.jpg" },
-    { type: "page", url: "https://www.kp.ru/daily/27700/5089651/" },
-    { type: "page", url: "https://www.kommersant.ru/doc/6148527" },
-  ],
-  gavrilov: [
-    { type: "direct", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Andrey_Gavrilov.jpg" },
-    { type: "page", url: "https://www.svoboda.org/a/24467264.html" },
-    { type: "page", url: "https://www.kinopoisk.ru/media/article/4008746/" },
-  ],
-  libergal: [
-    { type: "direct", url: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D0%B8%D0%B9_%D0%9B%D0%B8%D0%B1%D0%B5%D1%80%D0%B3%D0%B0%D0%BB.jpg" },
-    { type: "page", url: "https://ru.wikipedia.org/wiki/%D0%9B%D0%B8%D0%B1%D0%B5%D1%80%D0%B3%D0%B0%D0%BB,_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D0%B8%D0%B9_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%B8%D1%87" },
-  ],
-  sanaev: [
-    { type: "direct", url: "https://commons.wikimedia.org/wiki/Special:FilePath/Pavel_Sanaev1.jpg" },
-    { type: "page", url: "https://sverhrazum.livejournal.com/159411.html" },
-  ],
-  dokhalov: [
-    { type: "page", url: "https://pikabu.ru/story/segodnya_den_rozhdeniya_vartana_dokhalova_8841809" },
-    { type: "page", url: "https://pikabu.ru/story/luchshie_perevodchiki_yepokhi_videokasset_8683044" },
-  ],
-  zhivov: [
-    { type: "page", url: "https://ru.ruwiki.ru/wiki/%D0%96%D0%B8%D0%B2%D0%BE%D0%B2,_%D0%AE%D1%80%D0%B8%D0%B9_%D0%92%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%BE%D0%B2%D0%B8%D1%87" },
-    { type: "page", url: "https://pikabu.ru/story/luchshie_perevodchiki_yepokhi_videokasset_8683044" },
-  ],
-  mikhalev: [
-    { type: "page", url: "https://vk.com/@vhscollection-mihalev-aleksei-mihailovich" },
-    { type: "page", url: "https://ru.ruwiki.ru/wiki/%D0%9C%D0%B8%D1%85%D0%B0%D0%BB%D1%91%D0%B2,_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B9_%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D0%B8%D1%87" },
-  ],
-  vizgunov: [
-    { type: "page", url: "https://hkcinema.ru/translator/29" },
-    { type: "page", url: "https://www.golos-za-kadrom.ru/translators/vizgunov" },
-    { type: "page", url: "https://vk.com/photo-101128946_377160384" },
-  ],
-  gorchakov: [
-    { type: "page", url: "https://kupigolos.ru/diktory/gorchakov-vasilij" },
-    { type: "page", url: "https://stuki-druki.com/authors/gorchakov-vasiliy.php" },
-    { type: "page", url: "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%80%D1%87%D0%B0%D0%BA%D0%BE%D0%B2,_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D0%B9_%D0%9E%D0%B2%D0%B8%D0%B4%D0%B8%D0%B5%D0%B2%D0%B8%D1%87" },
-  ],
-  dolsky: [
-    { type: "page", url: "https://pikabu.ru/story/intervyu_s_andreem_dolskim_klassik_avtorskogo_perevoda_legenda_yepokhi_vhs_5754963" },
-    { type: "page", url: "https://nsn.fm/culture/akter-ozvuchki-dolskii-rasskazal-chto-perevel-i-ozvuchil-poryadka-30-tysyach-kinolent" },
-    { type: "page", url: "https://vk.ru/club47325811" },
-  ],
-  kartsev: [
-    { type: "page", url: "https://fishki.net/4073802-glavnye-legendy-sinhronnogo-perevoda-90-h.html" },
-    { type: "page", url: "https://vk.ru/@kino_maximum-luchshie-perevodchiki-90-h-i-ih-filmy" },
-  ],
-  serbin: [
-    { type: "page", url: "https://vk.com/photo-101128946_377160541" },
-    { type: "page", url: "https://vk.ru/yriserbin" },
-    { type: "page", url: "http://cyclopaedia.ru/wiki/%D0%A1%D0%B5%D1%80%D0%B1%D0%B8%D0%BD_%D0%AE%D1%80%D0%B8%D0%B9_%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B8%D1%87" },
-  ],
-  tovbin: [
-    { type: "page", url: "https://www.kinopoisk.ru/media/article/4009245/" },
-    { type: "page", url: "https://tovbin.ru/docs/tovbins.shtml?p=papa_Micha" },
-  ],
-};
+const SPEAKERS = [
+  { id: "volodarsky", wiki: "Володарский,_Леонид_Вениаминович", queries: ['"Леонид Володарский" переводчик', '"Леонид Володарский" kino-teatr OR 24smi OR kinopoisk'] },
+  { id: "gavrilov",   wiki: "Гаврилов,_Андрей_Юрьевич",          queries: ['"Андрей Гаврилов" переводчик', '"Андрей Гаврилов" переводчик kino-teatr OR 24smi OR dzen'] },
+  { id: "gorchakov",  wiki: "Горчаков,_Василий_Овидиевич",       queries: ['"Василий Горчаков" переводчик', '"Василий Горчаков" kino-teatr OR stuki-druki OR 24smi'] },
+  { id: "dolsky",     wiki: null,                                queries: ['"Андрей Дольский" переводчик', '"Андрей Дольский" переводчик dzen OR pikabu OR vk'] },
+  { id: "dokhalov",   wiki: null,                                queries: ['"Вартан Дохалов" переводчик', '"Вартан Дохалов" фото'] },
+  { id: "zhivov",     wiki: "Живов,_Юрий_Викторович",            queries: ['"Юрий Живов" переводчик', '"Юрий Живов" переводчик 24smi OR kino-teatr OR dzen'] },
+  { id: "kartsev",    wiki: null,                                queries: ['"Пётр Карцев" переводчик', '"Петр Карцев" переводчик фото'] },
+  { id: "kashkin",    wiki: null,                                queries: ['"Александр Кашкин" переводчик', '"Александр Кашкин" Первомайский переводчик'] },
+  { id: "kuznetsov",  wiki: null,                                queries: ['"Сергей Кузнецов" переводчик Лыткаринский', '"Сергей Кузнецов" переводчик VHS'] },
+  { id: "libergal",   wiki: "Либергал,_Григорий_Александрович",  queries: ['"Григорий Либергал" переводчик', '"Григорий Либергал" kino-teatr OR kinopoisk'] },
+  { id: "mikhalev",   wiki: "Михалёв,_Алексей_Михайлович",       queries: ['"Алексей Михалёв" переводчик', '"Алексей Михалев" переводчик kino-teatr OR 24smi OR dzen'] },
+  { id: "sanaev",     wiki: "Санаев,_Павел_Владимирович",        queries: ['"Павел Санаев" фото', '"Павел Санаев" kino-teatr OR 24smi OR kinopoisk'] },
+  { id: "serbin",     wiki: null,                                queries: ['"Юрий Сербин" переводчик', '"Юрий Сербин" переводчик фото OR dzen OR pikabu'] },
+  { id: "tovbin",     wiki: null,                                queries: ['"Юрий Товбин" переводчик', '"Юрий Товбин" переводчик kinopoisk OR dzen'] },
+  { id: "vizgunov",   wiki: null,                                queries: ['"Сергей Визгунов" переводчик', '"Сергей Визгунов" переводчик фото OR hkcinema'] },
+  { id: "shteyn",     wiki: null,                                queries: ['"Владимир Штейн" переводчик VHS', '"Владимир Сергеевич Штейн" переводчик'] },
+];
 
-const PLACEHOLDERS = ["govorun", "kashkin", "kuznetsov", "shteyn"];
+const PLACEHOLDERS = ["govorun"];
+const MAX_PER_SPEAKER = 6;
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
 const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
   <rect width="400" height="500" fill="#1a1917"/>
@@ -75,92 +34,163 @@ const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
   <text x="200" y="375" text-anchor="middle" fill="#efe9dc" opacity="0.55" font-family="sans-serif" font-size="14" letter-spacing="2">ФОТО НЕ НАЙДЕНО</text>
 </svg>`;
 
-function extractImageUrls(html, baseUrl) {
-  const urls = new Set();
-  const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-  if (og?.[1]) urls.add(new URL(og[1], baseUrl).href);
-
-  const imgRegex = /<img[^>]+(?:src|data-src|data-large-image)=["']([^"']+)["']/gi;
-  let m;
-  while ((m = imgRegex.exec(html)) !== null) {
-    const raw = m[1];
-    if (!raw || raw.startsWith("data:")) continue;
-    try {
-      const abs = new URL(raw, baseUrl).href;
-      if (/\.(svg|gif|ico)(\?|$)/i.test(abs)) continue;
-      if (/logo|icon|avatar|emoji|banner|pixel|counter|mc\.yandex/i.test(abs)) continue;
-      urls.add(abs);
-    } catch {}
+async function getWikiImage(title) {
+  if (!title) return [];
+  try {
+    const url = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+    const res = await fetch(url, { headers: { "User-Agent": "v-ozvuchke-bot/1.0" } });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const img = data?.originalimage?.source || data?.thumbnail?.source;
+    return img ? [{ url: img, from: `https://ru.wikipedia.org/wiki/${encodeURIComponent(title)}` }] : [];
+  } catch {
+    return [];
   }
-  return [...urls].slice(0, 4);
+}
+
+async function searchYandexImages(query) {
+  const url = `https://yandex.ru/images/search?text=${encodeURIComponent(query)}`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": UA,
+        "Accept-Language": "ru-RU,ru;q=0.9",
+      },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const results = [];
+    const seen = new Set();
+
+    const regex = /"origin":\{"w":\d+,"h":\d+,"url":"(https?:\/\/[^"]+)"\}/g;
+    let m;
+    while ((m = regex.exec(html)) !== null) {
+      const imgUrl = m[1].replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+      if (seen.has(imgUrl)) continue;
+      if (/\.(svg|gif|ico)(\?|$)/i.test(imgUrl)) continue;
+      seen.add(imgUrl);
+      results.push({ url: imgUrl, from: imgUrl });
+      if (results.length >= 8) break;
+    }
+    return results;
+  } catch {
+    return [];
+  }
+}
+
+async function searchBingImages(query) {
+  const url = `https://www.bing.com/images/search?q=${encodeURIComponent(query)}&form=HDRSC2&first=1`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": UA,
+        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
+      },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const results = [];
+    const seen = new Set();
+
+    const regex = /murl(?:&quot;|"):\s*(?:&quot;|")(https?:\/\/[^"&]+)(?:&quot;|")/g;
+    let m;
+    while ((m = regex.exec(html)) !== null) {
+      const imgUrl = m[1].replace(/\\u002f/g, "/").replace(/\\\//g, "/");
+      if (seen.has(imgUrl)) continue;
+      if (/\.(svg|gif|ico)(\?|$)/i.test(imgUrl)) continue;
+      if (/logo|icon|avatar|emoji|banner|placeholder/i.test(imgUrl)) continue;
+      seen.add(imgUrl);
+      results.push({ url: imgUrl, from: imgUrl });
+      if (results.length >= 10) break;
+    }
+    return results;
+  } catch {
+    return [];
+  }
 }
 
 async function downloadImage(url, destBase) {
-  const res = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow" });
-  if (!res.ok) return null;
-  const ct = res.headers.get("content-type") || "";
-  if (!ct.startsWith("image/")) return null;
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < 12_000) return null;
-  const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg";
-  const file = `${destBase}.${ext}`;
-  await fs.writeFile(file, buf);
-  return file;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": UA, "Accept": "image/*,*/*;q=0.8" },
+      redirect: "follow",
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const ct = res.headers.get("content-type") || "";
+    if (!ct.startsWith("image/")) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 15_000 || buf.length > 8_000_000) return null;
+    const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg";
+    const file = `${destBase}.${ext}`;
+    await fs.writeFile(file, buf);
+    return file;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function main() {
+  await fs.rm("img/candidates", { recursive: true, force: true });
   await fs.mkdir("img/candidates", { recursive: true });
   await fs.writeFile("img/placeholder.svg", PLACEHOLDER_SVG, "utf8");
 
   const report = [];
 
-  for (const [id, entries] of Object.entries(SOURCES)) {
-    const dir = path.join("img/candidates", id);
+  for (const sp of SPEAKERS) {
+    const dir = path.join("img/candidates", sp.id);
     await fs.mkdir(dir, { recursive: true });
+
+    const pool = [];
+    const seenUrls = new Set();
+    const addCandidate = (c) => {
+      if (!seenUrls.has(c.url)) {
+        seenUrls.add(c.url);
+        pool.push(c);
+      }
+    };
+
+    for (const c of await getWikiImage(sp.wiki)) addCandidate(c);
+    for (const c of await searchYandexImages(sp.queries[0])) addCandidate(c);
+    for (const q of sp.queries) {
+      for (const c of await searchBingImages(q)) addCandidate(c);
+    }
+
     const saved = [];
     let idx = 1;
-
-    for (const entry of entries) {
-      if (saved.length >= 3) break;
-      try {
-        if (entry.type === "direct") {
-          const f = await downloadImage(entry.url, path.join(dir, `${id}-${idx}`));
-          if (f) { saved.push({ file: f, from: entry.url }); idx++; }
-        } else {
-          const res = await fetch(entry.url, { headers: { "User-Agent": UA } });
-          if (!res.ok) continue;
-          const html = await res.text();
-          for (const imgUrl of extractImageUrls(html, entry.url)) {
-            if (saved.length >= 3) break;
-            const f = await downloadImage(imgUrl, path.join(dir, `${id}-${idx}`));
-            if (f) { saved.push({ file: f, from: entry.url }); idx++; }
-          }
-        }
-      } catch (e) {
-        console.warn(`[skip] ${id} <- ${entry.url}: ${e.message}`);
+    for (const c of pool) {
+      if (saved.length >= MAX_PER_SPEAKER) break;
+      const f = await downloadImage(c.url, path.join(dir, `${sp.id}-${idx}`));
+      if (f) {
+        saved.push({ file: f, from: c.from });
+        idx++;
       }
     }
-    report.push({ id, saved });
-    console.log(`${id}: скачано ${saved.length}`);
+
+    report.push({ id: sp.id, saved });
+    console.log(`${sp.id}: найдено ${pool.length}, скачано ${saved.length}`);
   }
 
   const cardsHtml = report.map(({ id, saved }) => `
     <section>
       <h2>${id} (${saved.length})</h2>
       <div class="grid">
-        ${saved.map(s => `<figure><img src="../../${s.file}"><figcaption>${path.basename(s.file)}<br><a href="${s.from}" target="_blank">источник</a></figcaption></figure>`).join("") || "<p>Не удалось выкачать автоматически — проверь ссылки вручную.</p>"}
+        ${saved.map(s => `<figure><img src="../../${s.file}"><figcaption>${path.basename(s.file)}<br><a href="${s.from}" target="_blank">источник</a></figcaption></figure>`).join("") || "<p>Не найдено — ставим заглушку.</p>"}
       </div>
     </section>`).join("\n");
 
-  const html = `<!doctype html><meta charset="utf-8"><title>Отбор фото</title>
-  <style>body{font-family:system-ui;background:#141413;color:#eee;padding:24px}.grid{display:flex;gap:16px;flex-wrap:wrap}figure{margin:0;width:220px}img{width:220px;height:260px;object-fit:cover;border-radius:6px;background:#222}figcaption{font-size:12px;color:#aaa;margin-top:6px}a{color:#9ec5fe}</style>
-  <h1>Кандидаты для v-ozvuchke</h1>
-  <p>Заглушки (img/placeholder.svg): ${PLACEHOLDERS.join(", ")}</p>
+  const html = `<!doctype html><meta charset="utf-8"><title>Отбор фото v2</title>
+  <style>body{font-family:system-ui;background:#141413;color:#eee;padding:24px}.grid{display:flex;gap:16px;flex-wrap:wrap}figure{margin:0;width:220px}img{width:220px;height:260px;object-fit:cover;border-radius:6px;background:#222}figcaption{font-size:12px;color:#aaa;margin-top:6px;word-break:break-all}a{color:#9ec5fe}</style>
+  <h1>Кандидаты для v-ozvuchke (Яндекс + Bing + Википедия + российские сайты)</h1>
+  <p>Заглушка (img/placeholder.svg): ${PLACEHOLDERS.join(", ")}</p>
   ${cardsHtml}`;
 
   await fs.writeFile("img/candidates/review.html", html, "utf8");
-  console.log("Готово. Открой img/candidates/review.html в браузере.");
+  console.log("Готово.");
 }
 
 main();
