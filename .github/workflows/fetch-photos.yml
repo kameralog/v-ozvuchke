@@ -1,0 +1,30 @@
+name: Fetch speaker photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run fetch-photos.mjs
+        run: node fetch-photos.mjs
+
+      - name: Commit downloaded candidates and placeholder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/placeholder.svg img/candidates
+          git diff --cached --quiet || git commit -m "Fetch speaker photo candidates and placeholder"
+          git push
