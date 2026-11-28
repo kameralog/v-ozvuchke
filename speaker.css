@@ -8,6 +8,13 @@
 .voices b{display:block;font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .notes-list{margin:0;padding-left:1.1em;max-width:44rem;font-size:var(--fs-sm);color:var(--ink-2)}
 .notes-list li{margin:0 0 .6rem}
+.portrait{position:relative}
+.gallery-nav{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:space-between;background:rgba(20,19,17,.72);backdrop-filter:blur(4px);border-radius:999px;padding:4px 6px}
+.g-btn{border:0;background:transparent;color:#efe9dc;font-size:18px;line-height:1;width:26px;height:26px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.g-btn:hover{background:rgba(255,255,255,.15)}
+.g-dots{display:flex;gap:5px;align-items:center}
+.g-dots i{width:6px;height:6px;border-radius:50%;background:rgba(239,233,220,.38);display:block}
+.g-dots i.on{background:#efe9dc}
 @media (max-width:640px){
   .timeline li{grid-template-columns:1fr;gap:2px}
 }
