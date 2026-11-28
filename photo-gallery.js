@@ -1,4 +1,8 @@
 (() => {
+  // Если у какого-то диктора первым загрузилось парное фото, укажи здесь одиночное:
+  // например: volodarsky: "img/volodarsky-2.jpg"
+  const MAIN_PHOTO = {};
+
   const probe = (src) =>
     new Promise((resolve) => {
       const img = new Image();
@@ -19,40 +23,44 @@
     const full = s ? (s.nick ? `${s.name} ${s.surname}` : `${s.surname} ${s.name}`) : id;
 
     const candidates = [];
-    if (s?.photo?.src) candidates.push(s.photo.src);
+    if (MAIN_PHOTO[id]) candidates.push(MAIN_PHOTO[id]);
+    if (s?.photo?.src && !candidates.includes(s.photo.src)) candidates.push(s.photo.src);
     [`img/${id}.jpg`, `img/${id}-1.jpg`, `img/${id}-2.jpg`, `img/${id}-3.jpg`].forEach((u) => {
       if (!candidates.includes(u)) candidates.push(u);
     });
 
-    const loaded = (await Promise.all(candidates.map(probe))).filter(Boolean).slice(0, 4);
+    const loaded = (await Promise.all(candidates.map(probe))).filter(Boolean);
     if (portrait.dataset.galleryId !== id || !portrait.isConnected) return;
+
+    document.querySelectorAll(".person .inline-photo").forEach((el) => el.remove());
 
     if (!loaded.length) {
       portrait.innerHTML = `<img src="img/placeholder.svg" alt="${full} — фото не найдено">`;
       return;
     }
 
-    let idx = 0;
-    const render = () => {
-      const badge = s?.photo?.status === "unverified" && loaded[idx] === s.photo.src
-        ? '<span class="badge warn">Не проверено</span>'
-        : "";
-      const nav = loaded.length > 1
-        ? `<div class="gallery-nav">
-            <button type="button" class="g-btn" data-dir="-1" aria-label="Предыдущее фото">‹</button>
-            <span class="g-dots">${loaded.map((_, i) => `<i class="${i === idx ? "on" : ""}"></i>`).join("")}</span>
-            <button type="button" class="g-btn" data-dir="1" aria-label="Следующее фото">›</button>
-          </div>`
-        : "";
-      portrait.innerHTML = `<img src="${loaded[idx]}" alt="${full}">${badge}${nav}`;
-    };
+    const mainSrc = loaded[0];
+    const badge = s?.photo?.status === "unverified" && mainSrc === s.photo.src
+      ? '<span class="badge warn">Не проверено</span>'
+      : "";
+    portrait.innerHTML = `<img src="${mainSrc}" alt="${full}">${badge}`;
 
-    render();
-    portrait.addEventListener("click", (e) => {
-      const btn = e.target.closest(".g-btn");
-      if (!btn) return;
-      idx = (idx + Number(btn.dataset.dir) + loaded.length) % loaded.length;
-      render();
+    const extras = loaded.slice(1);
+    if (!extras.length) return;
+
+    const preferredIds = ["s-bio", "s-how", "s-after", "s-voices", "s-quotes", "s-timeline", "s-films"];
+    const targets = preferredIds
+      .map((sid) => document.getElementById(sid))
+      .filter(Boolean);
+
+    if (!targets.length) return;
+
+    extras.forEach((src, i) => {
+      const target = targets[Math.min(i, targets.length - 1)];
+      const fig = document.createElement("figure");
+      fig.className = "inline-photo";
+      fig.innerHTML = `<img src="${src}" alt="${full}" loading="lazy">`;
+      target.appendChild(fig);
     });
   }
 
