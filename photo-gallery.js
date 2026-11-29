@@ -28,6 +28,11 @@
     [`img/${id}.jpg`, `img/${id}-1.jpg`, `img/${id}-2.jpg`, `img/${id}-3.jpg`].forEach((u) => {
       if (!candidates.includes(u)) candidates.push(u);
     });
+    const extraMeta = {};
+    (s?.extraPhotos || []).forEach((p) => {
+      extraMeta[p.src] = p;
+      if (!candidates.includes(p.src)) candidates.push(p.src);
+    });
 
     const loaded = (await Promise.all(candidates.map(probe))).filter(Boolean);
     if (portrait.dataset.galleryId !== id || !portrait.isConnected) return;
@@ -57,9 +62,17 @@
 
     extras.forEach((src, i) => {
       const target = targets[Math.min(i, targets.length - 1)];
+      const meta = extraMeta[src];
       const fig = document.createElement("figure");
       fig.className = "inline-photo";
-      fig.innerHTML = `<img src="${src}" alt="${full}" loading="lazy">`;
+      let cap = "";
+      if (meta) {
+        const parts = [];
+        if (meta.caption) parts.push(meta.caption);
+        if (meta.credit) parts.push(meta.u ? `<a href="${meta.u}" target="_blank" rel="noopener">${meta.credit}</a>` : meta.credit);
+        if (parts.length) cap = `<figcaption>${parts.join(" · ")}</figcaption>`;
+      }
+      fig.innerHTML = `<img src="${src}" alt="${full}" loading="lazy">${cap}`;
       target.appendChild(fig);
     });
   }
